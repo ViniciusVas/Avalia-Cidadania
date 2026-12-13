@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../data/api';
 import { Evaluation } from '../../data/model';
 import { Badge } from '../ui/Badge';
@@ -14,10 +14,9 @@ const PROJECT_BADGE: Record<string, 'default' | 'accent' | 'blue' | 'yellow' | '
 };
 
 import { getSpecificForm, matrixRowId } from '../../data/specificForms';
+import { evaluationReport, type ParticipantResponse } from '../../data/evaluationReport';
 
-type ParticipantResponse = Pick<Evaluation, 'id' | 'satisfaction' | 'learning' | 'enjoyed' | 'improvement'> & { createdAt: string; answers?: Record<string,string> };
-
-function IndividualResponses({ evaluation }: { evaluation: Evaluation }) {
+function EvaluationResponses({ evaluation }: { evaluation: Evaluation }) {
   const { code } = evaluation;
   const definition = getSpecificForm(evaluation);
   const [rows, setRows] = useState<ParticipantResponse[]>();
@@ -29,7 +28,13 @@ function IndividualResponses({ evaluation }: { evaluation: Evaluation }) {
       .catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
   }, [code]);
+  const report = useMemo(() => rows && evaluationReport(evaluation, rows), [evaluation, rows]);
   return (
+    <>
+    <section aria-labelledby="ai-report-title" className="bg-[var(--card)] rounded-2xl shadow-sm border border-[var(--border)] p-5">
+      <h2 id="ai-report-title" className="font-bold font-[Outfit]">Relatório de IA</h2>
+      <p className="mt-3 text-sm leading-relaxed break-words" role="status">{report ?? (error || 'Carregando resumo…')}</p>
+    </section>
     <section className="bg-[var(--card)] rounded-2xl shadow-sm border border-[var(--border)] p-5">
       <h2 className="font-bold font-[Outfit]">Avaliações individuais{rows && ' (' + rows.length + ')'}</h2>
       {!rows && <p className="mt-3 text-sm" role="status">{error || 'Carregando respostas…'}</p>}
@@ -59,6 +64,7 @@ function IndividualResponses({ evaluation }: { evaluation: Evaluation }) {
         </details>
       ))}
     </section>
+    </>
   );
 }
 
@@ -145,7 +151,7 @@ export function EvaluationDetail({ evaluation, onBack }: { evaluation: Evaluatio
       </div>
 
       </>}
-      <IndividualResponses evaluation={evaluation} key={evaluation.code} />
+      <EvaluationResponses evaluation={evaluation} key={evaluation.code} />
     </div>
   );
 }

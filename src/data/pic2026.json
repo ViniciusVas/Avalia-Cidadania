@@ -1,0 +1,164 @@
+[
+  {
+    "title": "Dados da escola",
+    "fields": [
+      {
+        "id": "region",
+        "label": "CRE ou Região Administrativa",
+        "kind": "text"
+      },
+      {
+        "id": "school",
+        "label": "Unidade escolar ou instituição",
+        "kind": "text"
+      },
+      {
+        "id": "age",
+        "label": "Idade dos estudantes participantes",
+        "kind": "text"
+      },
+      {
+        "id": "role",
+        "label": "Função do responsável pela visita",
+        "kind": "text"
+      },
+      {
+        "id": "date",
+        "label": "Data da visita",
+        "kind": "date"
+      }
+    ],
+    "options": []
+  },
+  {
+    "title": "Para cada item, assinale a alternativa que melhor reflete sua opinião",
+    "fields": [
+      {
+        "id": "organization",
+        "label": "Organização da visita",
+        "kind": "choice"
+      },
+      {
+        "id": "schedule",
+        "label": "Programação",
+        "kind": "choice"
+      },
+      {
+        "id": "relevance",
+        "label": "Relevância dos temas abordados",
+        "kind": "choice"
+      },
+      {
+        "id": "theater",
+        "label": "Apresentação teatral “É o Bicho!”",
+        "kind": "choice"
+      },
+      {
+        "id": "guardians",
+        "label": "Oficina “Guardiões do Cerrado”",
+        "kind": "choice"
+      },
+      {
+        "id": "band",
+        "label": "Oficina “A Bandinha do Cerrado”",
+        "kind": "choice"
+      },
+      {
+        "id": "plenary",
+        "label": "Momento Plenário",
+        "kind": "choice"
+      },
+      {
+        "id": "curriculum",
+        "label": "Correlação do tema aos conteúdos escolares",
+        "kind": "choice"
+      },
+      {
+        "id": "interest",
+        "label": "Interesse dos estudantes",
+        "kind": "choice"
+      },
+      {
+        "id": "transport",
+        "label": "Adequação do transporte escolar",
+        "kind": "choice"
+      },
+      {
+        "id": "snack",
+        "label": "Adequação do lanche",
+        "kind": "choice"
+      },
+      {
+        "id": "duration",
+        "label": "Duração da visita",
+        "kind": "choice"
+      }
+    ],
+    "options": [
+      "Não se aplica",
+      "Excelente",
+      "Bom"
+    ]
+  },
+  {
+    "title": "Responda com Sim ou Não",
+    "fields": [
+      {
+        "id": "booking",
+        "label": "Houve alguma dificuldade nos procedimentos de agendamento?",
+        "kind": "choice"
+      },
+      {
+        "id": "familiar",
+        "label": "Você já conhecia a Câmara Legislativa do Distrito Federal?",
+        "kind": "choice"
+      },
+      {
+        "id": "continue",
+        "label": "Você pretende dar continuidade à temática Cerrado e Cidadania com seus estudantes?",
+        "kind": "choice"
+      },
+      {
+        "id": "goals",
+        "label": "Os objetivos do Programa foram alcançados satisfatoriamente?",
+        "kind": "choice"
+      },
+      {
+        "id": "recommend",
+        "label": "Você indicaria a participação neste projeto a outros professores?",
+        "kind": "choice"
+      }
+    ],
+    "options": [
+      "Sim",
+      "Não"
+    ]
+  },
+  {
+    "title": "Divulgação",
+    "fields": [
+      {
+        "id": "source",
+        "label": "Como você ficou sabendo do Projeto Infância Cidadã?",
+        "kind": "choice"
+      }
+    ],
+    "options": [
+      "Circular",
+      "UNIEB",
+      "Outra Unidade Escolar",
+      "Outra"
+    ]
+  },
+  {
+    "title": "Comentários",
+    "fields": [
+      {
+        "id": "comment",
+        "label": "Caso queira, deixe algum comentário, crítica ou sugestão acerca da atividade",
+        "kind": "textarea"
+      }
+    ],
+    "options": []
+  }
+]

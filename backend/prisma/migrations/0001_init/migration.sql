@@ -1,0 +1,3 @@
+CREATE TABLE "Edition" ("id" TEXT PRIMARY KEY, "code" TEXT NOT NULL UNIQUE, "project" TEXT NOT NULL, "edition" TEXT NOT NULL, "date" DATE NOT NULL, "institution" TEXT NOT NULL);
+CREATE TABLE "Response" ("id" UUID PRIMARY KEY, "editionId" TEXT NOT NULL REFERENCES "Edition"("id") ON UPDATE CASCADE, "satisfaction" INTEGER NOT NULL CHECK ("satisfaction" BETWEEN 1 AND 5), "learning" INTEGER NOT NULL CHECK ("learning" BETWEEN 1 AND 5), "enjoyed" TEXT NOT NULL, "improvement" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "Response_editionId_idx" ON "Response"("editionId");

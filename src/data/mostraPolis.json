@@ -1,0 +1,104 @@
+[
+  {
+    "title": "Como você avalia os seguintes aspectos da Mostra Educação Política na Prática?",
+    "required": true,
+    "options": [
+      "Excelente",
+      "Boa",
+      "Regular",
+      "Ruim",
+      "Péssimo"
+    ],
+    "fields": [
+      {
+        "id": "organization",
+        "label": "Organização Geral",
+        "kind": "choice"
+      },
+      {
+        "id": "schedule",
+        "label": "Programação do evento",
+        "kind": "choice"
+      },
+      {
+        "id": "theme",
+        "label": "Relevância do tema proposto",
+        "kind": "choice"
+      },
+      {
+        "id": "time",
+        "label": "Adequação do tempo",
+        "kind": "choice"
+      },
+      {
+        "id": "equipment",
+        "label": "Equipamento e tecnologias",
+        "kind": "choice"
+      },
+      {
+        "id": "support",
+        "label": "Atuação da equipe de apoio",
+        "kind": "choice"
+      },
+      {
+        "id": "environment",
+        "label": "Adequação e conforto dos ambientes",
+        "kind": "choice"
+      },
+      {
+        "id": "material",
+        "label": "Material produzido (Caderno Educação Política na Prática)",
+        "kind": "choice"
+      }
+    ]
+  },
+  {
+    "title": "Considerações adicionais",
+    "required": false,
+    "options": [],
+    "fields": [
+      {
+        "id": "additional",
+        "label": "Gostaria de fazer alguma consideração adicional sobre os aspectos anteriores?",
+        "kind": "textarea"
+      }
+    ]
+  },
+  {
+    "title": "Responda com Sim ou Não",
+    "required": true,
+    "options": [
+      "Sim",
+      "Não"
+    ],
+    "fields": [
+      {
+        "id": "communication",
+        "label": "Houve alguma dificuldade na comunicação com a equipe?",
+        "kind": "choice"
+      },
+      {
+        "id": "continuity",
+        "label": "Você pretende dar continuidade à temática Educação Política com seus estudantes?",
+        "kind": "choice"
+      },
+      {
+        "id": "recommend",
+        "label": "Você indicaria a participação nesta atividade para outros professores?",
+        "kind": "choice"
+      }
+    ]
+  },
+  {
+    "title": "Comentário final",
+    "required": true,
+    "options": [],
+    "fields": [
+      {
+        "id": "comment",
+        "label": "Gostaria de deixar algum comentário final, sugestão ou elogio?",
+        "kind": "textarea"
+      }
+    ]
+  }
+]

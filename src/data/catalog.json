@@ -1,0 +1,56 @@
+{
+  "institutions": [
+    "CEF 01 de BrasÃ­lia",
+    "CED 07 de CeilÃ¢ndia",
+    "CEF 04 de Samambaia",
+    "EC 15 do Gama",
+    "CED 02 de Planaltina",
+    "CEF 06 de Taguatinga",
+    "EC 10 de Sobradinho",
+    "CEF 03 do GuarÃ¡",
+    "CED Setor Leste",
+    "EC 08 de Santa Maria"
+  ],
+  "enjoyed": [
+    "Visita ao plenÃ¡rio",
+    "Atividade interativa",
+    "Palestra com parlamentar",
+    "DinÃ¢mica em grupo",
+    "Debate sobre cidadania",
+    "SimulaÃ§Ã£o legislativa",
+    "Material educativo"
+  ],
+  "programs": [
+    {
+      "name": "Conhecendo o Parlamento",
+      "projects": [
+        "Projeto Infância Cidadã",
+        "Projeto Cidadão do Futuro",
+        "Projeto Jovem Cidadão",
+        "Projeto Cidadania para Todos"
+      ]
+    },
+    {
+      "name": "Câmara Legislativa e Cidadania",
+      "projects": [
+        "Projeto Pólis",
+        "Projeto Interação"
+      ]
+    },
+    {
+      "name": "Cidadania em Movimento",
+      "projects": [
+        "Câmara Legislativa vai à Escola",
+        "Câmara Legislativa vai à Universidade",
+        "Câmara Legislativa vai à Comunidade"
+      ]
+    },
+    {
+      "name": "Nosso Parlamento",
+      "projects": [
+        "Projeto Parlamento Jovem Distrital",
+        "Projeto Plenarinho Distrital"
+      ]
+    }
+  ]
+}

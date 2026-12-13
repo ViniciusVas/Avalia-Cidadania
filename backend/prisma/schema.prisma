@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Edition {
+  id String @id @default(uuid())
+  code String @unique
+  formType String @default("traditional")
+  picResponses PicResponse[]
+  program String?
+  project String
+  edition String
+  date DateTime @db.Date
+  institution String
+  responses Response[]
+}
+model Response {
+  id String @id @db.Uuid
+  editionId String
+  edition Edition @relation(fields: [editionId], references: [id])
+  satisfaction Int
+  learning Int
+  enjoyed String
+  improvement String
+  createdAt DateTime @default(now())
+  @@index([editionId])
+}
+
+model PicResponse {
+  id String @id @db.Uuid
+  editionId String
+  edition Edition @relation(fields: [editionId], references: [id])
+  answers Json
+  createdAt DateTime @default(now())
+  @@index([editionId])
+}

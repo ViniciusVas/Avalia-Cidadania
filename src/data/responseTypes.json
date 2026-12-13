@@ -1,0 +1,10 @@
+{
+  "text": { "label": "Texto curto" },
+  "textarea": { "label": "Texto longo" },
+  "date": { "label": "Data" },
+  "choice": { "label": "Escolha única" },
+  "yesno": { "label": "Sim ou não", "options": ["Sim", "Não"] },
+  "rating": { "label": "Nota de 1 a 5", "options": ["1", "2", "3", "4", "5"] },
+  "stars": { "label": "Avaliação por estrelas", "options": ["1", "2", "3", "4", "5"] },
+  "matrix": { "label": "Matriz de escolha única (Likert)" }
+}

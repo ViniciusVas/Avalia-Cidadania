@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Evaluation } from './model';
 
-export async function api<T>(path: string, body?: object): Promise<T> {
+export async function api<T>(path: string, body?: object, method = 'POST'): Promise<T> {
   const response = await fetch('/api/' + path, body ? {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   } : undefined);
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.error || 'Serviço indisponível. Tente novamente.');

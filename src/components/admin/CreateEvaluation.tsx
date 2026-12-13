@@ -1,9 +1,29 @@
 import { api } from '../../data/api';
-import { useEffect, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import { useEffect, useRef, useState } from 'react';
+import { EvaluationQrCode } from './EvaluationQrCode';
 import { PROGRAMS, INSTITUTIONS } from '../../data/model';
+import { FormTypePicker } from './FormTypePicker';
+import { FormEditorPage } from './FormEditorPage';
+import { adminRoutes, formEditorRoute } from './routes';
+import type { FormTemplate } from '../../data/specificForms';
 
-export function CreateEvaluation({ onBack }: { onBack: () => void }) {
+type CreatedEdition = { code: string };
+
+export function CreateEvaluation({ editor, onBack }: { editor: string; onBack: () => void }) {
+  const [template, setTemplate] = useState<FormTemplate>();
+  const [templates, setTemplates] = useState<FormTemplate[]>([]);
+  const [templatesReady, setTemplatesReady] = useState(false);
+  const [templateError, setTemplateError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const openedFromDraft = useRef(false);
+  useEffect(() => {
+    let active = true;
+    api<FormTemplate[]>('form-templates').then(rows => {
+      if (active) setTemplates(rows);
+    }).catch(err => { if (active) setTemplateError(err.message); })
+      .finally(() => { if (active) setTemplatesReady(true); });
+    return () => { active = false; };
+  }, []);
   const [form, setForm] = useState({
     formType: 'traditional', program: '', project: '',
     edition: '',
@@ -11,7 +31,7 @@ export function CreateEvaluation({ onBack }: { onBack: () => void }) {
     institution: '',
     customInstitution: '',
   });
-  const [created, setCreated] = useState<{ code: string } | null>(null);
+  const [created, setCreated] = useState<CreatedEdition | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [institutions, setInstitutions] = useState(INSTITUTIONS);
@@ -45,12 +65,35 @@ export function CreateEvaluation({ onBack }: { onBack: () => void }) {
     if (busy) return;
     setBusy(true);
     try {
-      setCreated(await api<{ code: string }>('editions', { ...form, institution: form.institution === '__custom__' ? form.customInstitution : form.institution }));
+      const edition = await api<CreatedEdition>('editions', { ...form,
+        ...(template && { formType: 'custom', templateId: template.id, templateVersion: template.version }),
+        institution: form.institution === '__custom__' ? form.customInstitution : form.institution });
+      setCreated(edition);
+      setTemplate(undefined);
     } catch (err) { setErrors({ submit: (err as Error).message }); }
     finally { setBusy(false); }
   }
 
-  const evalUrl = created ? `${window.location.origin}${window.location.pathname}?code=${created.code}` : '';
+  function selectForm(formType: string, selected?: FormTemplate) {
+    setTemplate(selected);
+    setForm(current => ({ ...current, formType }));
+  }
+  function closeEditor() {
+    if (openedFromDraft.current) history.back();
+    else location.replace(adminRoutes.create);
+  }
+  if (editor) {
+    const existing = templates.find(t => t.id === editor);
+    if (editor !== 'novo' && !existing) return <div className="p-6 space-y-4">
+      <p role="status">{!templatesReady ? 'Carregando formulário…' : templateError || 'Formulário não encontrado.'}</p>
+      <button className="text-primary font-semibold" onClick={closeEditor}>Voltar à nova avaliação</button>
+    </div>;
+    return <FormEditorPage key={editor} template={existing} onBack={closeEditor} onSave={saved => {
+      setTemplates(rows => [...rows.filter(t => t.id !== saved.id), saved]);
+      selectForm(saved.id, saved);
+      closeEditor();
+    }} />;
+  }
 
   if (created) {
     return (
@@ -76,13 +119,7 @@ export function CreateEvaluation({ onBack }: { onBack: () => void }) {
           </div>
 
           <div className="border-t border-[var(--border)] pt-5">
-            <p className="text-sm text-[var(--muted-foreground)] mb-4">QR Code para acesso rápido</p>
-            <div className="flex justify-center">
-              <div className="p-4 bg-white rounded-2xl border-2 border-[var(--border)] shadow-sm">
-                <QRCodeSVG value={evalUrl} size={160} fgColor="#1A4B7A" />
-              </div>
-            </div>
-            <p className="text-xs text-[var(--muted-foreground)] mt-3 break-all">{evalUrl}</p>
+            <EvaluationQrCode code={created.code} />
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-sm bg-[var(--background)] rounded-xl p-4 text-left">
@@ -139,13 +176,12 @@ export function CreateEvaluation({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="bg-[var(--card)] rounded-2xl shadow-sm border border-[var(--border)] p-5 space-y-4">
-        <label className="block text-sm font-semibold">Tipo de avaliação
-          <select value={form.formType} onChange={e => setForm(f => ({ ...f, formType: e.target.value }))} className="mt-1 block w-full border-2 rounded-xl px-4 py-3">
-            <option value="traditional">Tradicional — indicadores do dashboard</option>
-            <option value="mostraPolis">Formulário específico — Pólis (Mostra Educação Política na Prática)</option>
-            <option value="pic2026">Formulário específico — Infância Cidadã (PIC 2026)</option>
-          </select>
-        </label>
+        <fieldset disabled={busy}>
+          <FormTypePicker value={form.formType} templates={templates} onDeleting={setDeleting} onSelect={selectForm}
+            onOpen={page => { openedFromDraft.current = true; location.hash = formEditorRoute + page; }}
+            onDelete={id => setTemplates(rows => rows.filter(t => t.id !== id))} />
+          {templateError && <p role="alert" className="text-sm text-red-700">{templateError}</p>}
+        </fieldset>
         {/* Programa */}
         <div>
           <label className="block text-sm font-semibold text-[var(--foreground)] mb-1.5">Programa *</label>
@@ -235,7 +271,7 @@ export function CreateEvaluation({ onBack }: { onBack: () => void }) {
 
         {errors.submit && <p role="alert">{errors.submit}</p>}
         <button
-          disabled={busy} onClick={handleSubmit}
+          disabled={busy || deleting} onClick={handleSubmit}
           className="w-full bg-gradient-to-r from-[var(--primary)] to-blue-900 text-white font-bold font-[Outfit] text-base py-4 rounded-2xl hover:opacity-90 active:scale-95 transition-all duration-150 shadow-md mt-2"
         >
           Gerar Código e QR Code →

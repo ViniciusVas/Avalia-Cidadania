@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { adminRoutes, formEditorRoute } from './components/admin/routes';
 import { ParticipantFlow } from './components/participant/ParticipantFlow';
 import { AdminLayout, AdminView } from './components/admin/AdminLayout';
 import { Dashboard } from './components/admin/Dashboard';
@@ -8,7 +9,7 @@ import { CreateEvaluation } from './components/admin/CreateEvaluation';
 import { Evaluation } from './data/model';
 import cldfLogo from './assets/cldf-logo.png';
 
-type AppView = 'home' | 'participant' | 'admin';
+type AppView = 'home' | 'participant';
 
 const PROJECTS_INFO = [
   { name: 'Conhecendo o Parlamento', emoji: '🏛️', color: 'bg-blue-600' },
@@ -84,12 +85,14 @@ function Home({ onParticipant, onAdmin }: { onParticipant: () => void; onAdmin: 
   );
 }
 
-function AdminPanel({ onExit }: { onExit: () => void }) {
-  const [adminView, setAdminView] = useState<AdminView>('dashboard');
+function AdminPanel({ route, onExit }: { route: string; onExit: () => void }) {
   const [selectedEval, setSelectedEval] = useState<Evaluation | null>(null);
+  const editor = route.startsWith(formEditorRoute) ? route.slice(formEditorRoute.length) : '';
+  const adminView = editor || route === adminRoutes.create ? 'create'
+    : route === adminRoutes.evaluations ? 'evaluations' : 'dashboard';
 
   function handleNavigate(view: AdminView) {
-    setAdminView(view);
+    location.hash = adminRoutes[view === 'detail' ? 'evaluations' : view];
     setSelectedEval(null);
   }
 
@@ -97,21 +100,29 @@ function AdminPanel({ onExit }: { onExit: () => void }) {
     <AdminLayout activeView={adminView} onNavigate={handleNavigate} onExit={onExit}>
       {adminView === 'dashboard' && <Dashboard onNavigate={handleNavigate} />}
       {adminView === 'evaluations' && !selectedEval && (
-        <EvaluationsList onDetail={ev => { setSelectedEval(ev); setAdminView('detail' as any); }} />
+        <EvaluationsList onDetail={setSelectedEval} />
       )}
-      {(adminView === 'detail' as any) && selectedEval && (
-        <EvaluationDetail evaluation={selectedEval} onBack={() => { setSelectedEval(null); setAdminView('evaluations'); }} />
+      {adminView === 'evaluations' && selectedEval && (
+        <EvaluationDetail evaluation={selectedEval} onBack={() => setSelectedEval(null)} />
       )}
-      {adminView === 'create' && <CreateEvaluation onBack={() => setAdminView('dashboard')} />}
+      {adminView === 'create' && <CreateEvaluation editor={editor} onBack={() => handleNavigate('dashboard')} />}
     </AdminLayout>
   );
 }
 
+function subscribeRoute(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+
 export default function App() {
+  const route = useSyncExternalStore(subscribeRoute, () => location.hash);
   const [view, setView] = useState<AppView>(new URLSearchParams(location.search).has('code') ? 'participant' : 'home');
 
+  if (route === adminRoutes.dashboard || route.startsWith('#/admin/')) {
+    return <AdminPanel route={route} onExit={() => { setView('home'); location.hash = ''; }} />;
+  }
   if (view === 'participant') return <ParticipantFlow onExit={() => setView('home')} />;
-  if (view === 'admin') return <AdminPanel onExit={() => setView('home')} />;
 
-  return <Home onParticipant={() => setView('participant')} onAdmin={() => setView('admin')} />;
+  return <Home onParticipant={() => setView('participant')} onAdmin={() => { location.hash = adminRoutes.dashboard; }} />;
 }

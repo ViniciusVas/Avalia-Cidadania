@@ -1,16 +1,30 @@
-import mostraGroups from '../src/data/mostraPolis.json' with { type: 'json' };
-import picGroups from '../src/data/pic2026.json' with { type: 'json' };
+import formsByType from '../src/data/institutionalForms.json' with { type: 'json' };
 import { isDeepStrictEqual } from 'node:util';
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { fileURLToPath } from 'node:url';
+import { networkInterfaces } from 'node:os';
+import { createServer as createHttpsServer } from 'node:https';
+import { readFileSync } from 'node:fs';
 import catalog from '../src/data/catalog.json' with { type: 'json' };
+import responseTypes from '../src/data/responseTypes.json' with { type: 'json' };
 
-const formsByType = { pic2026: picGroups, mostraPolis: mostraGroups };
 const db = new PrismaClient();
 const app = express();
-app.use(express.json({ limit: '48kb' }));
+const lanHttps = process.env.LAN_HTTPS_ORIGIN ? new URL(process.env.LAN_HTTPS_ORIGIN) : null;
+let httpsServer;
+if (lanHttps) {
+  if (lanHttps.protocol !== 'https:' || lanHttps.href !== lanHttps.origin + '/') {
+    throw new Error('LAN_HTTPS_ORIGIN deve conter apenas a origem HTTPS da rede local.');
+  }
+  httpsServer = createHttpsServer({
+    cert: readFileSync(process.env.LAN_HTTPS_CERT),
+    key: readFileSync(process.env.LAN_HTTPS_KEY),
+    minVersion: 'TLSv1.2',
+  }, app);
+}
+app.use(express.json({ limit: '1mb' }));
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 function field(value, max = 200) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > max) fail(400, 'Campo obrigatório ou muito longo.');
@@ -34,16 +48,103 @@ app.get('/api/institutions', async (_req, res) => {
   }
   res.json([...names.values()].sort((a, b) => a.localeCompare(b, 'pt-BR')));
 });
+function templateDefinition(input) {
+  const title = field(input?.title);
+  if (!Array.isArray(input.groups) || !input.groups.length || input.groups.length > 40) fail(400, 'Inclua de 1 a 40 perguntas.');
+  const ids = new Set();
+  const groups = input.groups.map((group, index) => {
+    if (!Array.isArray(group?.fields) || !group.fields.length) fail(400, 'Inclua uma pergunta em cada seção.');
+    if (ids.size + group.fields.length > 40) fail(400, 'Inclua no máximo 40 perguntas por formulário.');
+    const fields = group.fields.map(question => {
+      if (!question || typeof question.id !== 'string' || !/^q-[a-zA-Z0-9-]{1,64}$/.test(question.id) ||
+          ids.has(question.id) || !Object.hasOwn(responseTypes, question.kind)) fail(400, 'Pergunta inválida.');
+      ids.add(question.id);
+      const item = { id: question.id, label: field(question.label, 500), kind: question.kind,
+        required: (question.required ?? group.required) === true };
+      if (item.kind === 'matrix') {
+        if (!Array.isArray(question.rows) || !question.rows.length || question.rows.length > 40) fail(400, 'Informe de 1 a 40 linhas por matriz.');
+        item.rows = question.rows.map(row => field(row, 500));
+        if (new Set(item.rows).size !== item.rows.length) fail(400, 'Informe um item diferente em cada linha.');
+      }
+      if (item.kind === 'stars') {
+        item.lowLabel = question.lowLabel ? field(question.lowLabel, 200) : '';
+        item.highLabel = question.highLabel ? field(question.highLabel, 200) : '';
+      }
+      if (item.kind === 'choice' || item.kind === 'matrix') {
+        const options = question.options ?? group.options;
+        if (!Array.isArray(options) || options.length < 2 || options.length > 30) fail(400, 'Informe de 2 a 30 alternativas por pergunta.');
+        item.options = options.map(option => field(option, 200));
+        if (new Set(item.options).size !== item.options.length) fail(400, 'Informe alternativas diferentes para cada opção.');
+      }
+      return item;
+    });
+    return { title: field(group.title ?? ('Pergunta ' + (index + 1))), options: [], fields };
+  });
+  const description = input.description ? field(input.description, 2000) : '';
+  return { title, description, groups };
+}
+app.get('/api/form-templates', async (_req, res) => {
+  res.json(await db.formTemplate.findMany({ orderBy: { id: 'asc' } }));
+});
+app.post('/api/form-templates', async (req, res) => {
+  const definition = templateDefinition(req.body);
+  res.status(201).json(await db.formTemplate.create({ data: { definition } }));
+});
+function templateVersion(req) {
+  const version = req.body?.version;
+  if (!Number.isInteger(version) || version < 1) fail(400, 'Versão inválida.');
+  return { id: req.params.id, version };
+}
+app.put('/api/form-templates/:id', async (req, res) => {
+  const where = templateVersion(req);
+  const definition = templateDefinition(req.body.definition);
+  const result = await db.formTemplate.updateMany({ where, data: { definition, version: { increment: 1 } } });
+  if (!result.count) fail(409, 'O modelo mudou ou foi excluído. Atualize a página.');
+  res.json({ id: where.id, version: where.version + 1, definition });
+});
+app.delete('/api/form-templates/:id', async (req, res) => {
+  const result = await db.formTemplate.deleteMany({ where: templateVersion(req) });
+  if (!result.count) fail(409, 'O modelo mudou ou foi excluído. Atualize a página.');
+  res.json({ deleted: true });
+});
+const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function createEdition(data) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = Array.from({ length: 6 }, () => codeAlphabet[randomInt(codeAlphabet.length)]).join('');
+    try {
+      return await db.edition.create({ data: { ...data, code } });
+    } catch (err) {
+      if (err.code !== 'P2002' || !err.meta?.target?.includes('code')) throw err;
+    }
+  }
+  fail(503, 'Não foi possível gerar um código disponível. Tente novamente.');
+}
 app.post('/api/editions', async (req, res) => {
   const { program, project, date, formType = 'traditional' } = req.body ?? {};
   if (!catalog.programs.find(item => item.name === program)?.projects.includes(project)) fail(400, 'Selecione um projeto do programa informado.');
   const day = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(day) || day.toISOString().slice(0,10) !== date) fail(400, 'Data inválida.');
-  if (formType !== 'traditional' && !Object.hasOwn(formsByType, formType)) fail(400, 'Tipo de avaliação inválido.');
+  if (formType !== 'custom' && formType !== 'traditional' && !Object.hasOwn(formsByType, formType)) fail(400, 'Tipo de avaliação inválido.');
   const data = { formType, program, project, date: day, edition: field(req.body.edition), institution: field(req.body.institution) };
-  const code = 'AC-' + randomUUID().toUpperCase();
-  res.status(201).json(serialize(await db.edition.create({ data: { ...data, code } })));
+  if (formType === 'custom') {
+    const template = await db.formTemplate.findUnique({ where: { id: field(req.body.templateId) } });
+    if (!template || template.version !== req.body.templateVersion) fail(409, 'O modelo mudou ou foi excluído. Atualize a página.');
+    data.formDefinition = template.definition;
+  } else if (Object.hasOwn(formsByType, formType)) {
+    data.formDefinition = formsByType[formType];
+  }
+  const edition = serialize(await createEdition(data));
+  if (req.body.localShare) edition.lanHosts = participantHosts(req);
+  res.status(201).json(edition);
 });
+function participantHosts(req) {
+  if (!['::1', '127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return [];
+  return Object.values(networkInterfaces()).flat().filter(address =>
+    address && !address.internal && address.family === 'IPv4' &&
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address.address)
+  ).map(address => address.address);
+}
+app.get('/api/participant-hosts', (req, res) => res.json(participantHosts(req)));
 app.get('/api/editions/:code', async (req, res) => res.json(serialize(await editionByCode(req.params.code))));
 app.get('/api/editions/:code/responses', async (req, res) => {
   const edition = await editionByCode(req.params.code);
@@ -59,17 +160,31 @@ app.get('/api/editions/:code/responses', async (req, res) => {
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   }));
 });
-function validateForm(input, groups) {
+function validateForm(input, { groups, allowEmpty }) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail(400, 'Respostas inválidas.');
   const answers = {};
   for (const group of groups) {
-    for (const { id, kind } of group.fields) {
+    for (const question of group.fields) {
+      const { id, kind } = question;
+      if (kind === 'matrix') {
+        question.rows.forEach((_, index) => {
+          const key = question.rowIds?.[index] ?? id + '.' + index;
+          if (!Object.hasOwn(input, key)) {
+            if (question.required ?? group.required) fail(400, 'Responda a todas as linhas da matriz obrigatória.');
+            return;
+          }
+          if (!question.options.includes(input[key])) fail(400, 'Alternativa inválida na matriz.');
+          answers[key] = input[key];
+        });
+        continue;
+      }
       if (!Object.hasOwn(input, id)) {
-        if (group.required) fail(400, 'Preencha os itens obrigatórios.');
+        if (question.required ?? group.required) fail(400, 'Preencha os itens obrigatórios.');
         continue;
       }
       const value = field(input[id], kind === 'textarea' ? 4000 : 500);
-      if (kind === 'choice' && !group.options.includes(value)) fail(400, 'Alternativa inválida.');
+      const options = kind === 'choice' ? question.options ?? group.options : responseTypes[kind]?.options;
+      if (options && !options.includes(value)) fail(400, 'Alternativa inválida.');
       if (kind === 'date') {
         const day = new Date(value + 'T00:00:00Z');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(day) || day.toISOString().slice(0,10) !== value) fail(400, 'Data inválida.');
@@ -77,7 +192,7 @@ function validateForm(input, groups) {
       answers[id] = value;
     }
   }
-  if (!Object.keys(answers).length || Object.keys(answers).length !== Object.keys(input).length) fail(400, 'Confira as respostas do formulário.');
+  if ((!allowEmpty && !Object.keys(answers).length) || Object.keys(answers).length !== Object.keys(input).length) fail(400, 'Confira as respostas do formulário.');
   return answers;
 }
 app.post('/api/editions/:code/responses', async (req, res) => {
@@ -87,7 +202,8 @@ app.post('/api/editions/:code/responses', async (req, res) => {
   let data;
   const specific = edition.formType !== 'traditional';
   if (specific) {
-    data = { id, editionId: edition.id, answers: validateForm(req.body.answers, formsByType[edition.formType]) };
+    const definition = edition.formDefinition ?? formsByType[edition.formType];
+    data = { id, editionId: edition.id, answers: validateForm(req.body.answers, definition) };
   } else {
     if (![satisfaction, learning].every(n => Number.isInteger(n) && n >= 1 && n <= 5) ||
       !catalog.enjoyed.includes(enjoyed) || typeof improvement !== 'string' || improvement.length > 4000) fail(400, 'Confira as notas e as respostas.');
@@ -166,7 +282,18 @@ try {
 const port = process.env.API_PORT || 3001;
 const url = `http://localhost:${port}`;
 app.listen(port)
-  .once('listening', () => console.log(`Avalia Cidadania disponível em ${url}`))
+  .once('listening', () => {
+    console.log(`Avalia Cidadania disponível em ${url}`);
+    if (httpsServer) {
+      httpsServer.on('error', err => {
+        console.error('Falha ao iniciar HTTPS na rede local:', err.message);
+        process.exit(1);
+      });
+      httpsServer.listen(Number(lanHttps.port || 443), lanHttps.hostname, () => {
+        console.log('HTTPS para participantes:', lanHttps.origin);
+      });
+    }
+  })
   .on('error', async err => {
     await db.$disconnect();
     if (err.code === 'EADDRINUSE') {

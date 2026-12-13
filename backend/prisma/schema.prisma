@@ -9,6 +9,7 @@ model Edition {
   id String @id @default(uuid())
   code String @unique
   formType String @default("traditional")
+  formDefinition Json?
   picResponses PicResponse[]
   program String?
   project String
@@ -16,6 +17,11 @@ model Edition {
   date DateTime @db.Date
   institution String
   responses Response[]
+}
+model FormTemplate {
+  id String @id @default(uuid())
+  definition Json
+  version Int @default(1)
 }
 model Response {
   id String @id @db.Uuid

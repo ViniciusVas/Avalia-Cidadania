@@ -1,0 +1,455 @@
+{
+  "pic2026": {
+    "title": "Infância Cidadã — Avaliação PIC 2026",
+    "allowEmpty": true,
+    "groups": [
+      {
+        "title": "Dados da escola",
+        "options": [],
+        "fields": [
+          {
+            "id": "region",
+            "label": "CRE ou REGIÃO ADMINISTRATIVA",
+            "kind": "text"
+          },
+          {
+            "id": "school",
+            "label": "UNIDADE ESCOLAR OU INSTITUIÇÃO",
+            "kind": "text"
+          },
+          {
+            "id": "age",
+            "label": "IDADE DOS ESTUDANTES PARTICIPANTES",
+            "kind": "text"
+          },
+          {
+            "id": "role",
+            "label": "FUNÇÃO DO RESPONSÁVEL PELA VISITA",
+            "kind": "text"
+          },
+          {
+            "id": "date",
+            "label": "DATA DA VISITA",
+            "kind": "date"
+          }
+        ]
+      },
+      {
+        "title": "Avaliação da visita",
+        "options": [],
+        "fields": [
+          {
+            "id": "visit",
+            "label": "Para cada item, assinale a alternativa que melhor reflete sua opinião",
+            "kind": "matrix",
+            "required": false,
+            "rows": [
+              "Organização da Visita",
+              "Programação",
+              "Relevância dos temas abordados",
+              "Apresentação teatral \"É o Bicho!\"",
+              "Oficina \"Guardiões do Cerrado\"",
+              "Oficina \"A Bandinha do Cerrado\"",
+              "Momento Plenário",
+              "Correlação do tema aos conteúdos escolares",
+              "Interesse dos estudantes",
+              "Adequação do transporte escolar",
+              "Adequação do lanche",
+              "Duração da visita"
+            ],
+            "options": [
+              "Não se aplica",
+              "Excelente",
+              "Bom"
+            ],
+            "rowIds": [
+              "organization",
+              "schedule",
+              "relevance",
+              "theater",
+              "guardians",
+              "band",
+              "plenary",
+              "curriculum",
+              "interest",
+              "transport",
+              "snack",
+              "duration"
+            ]
+          },
+          {
+            "id": "questions",
+            "label": "Responda com SIM ou NÃO",
+            "kind": "matrix",
+            "required": false,
+            "rows": [
+              "Houve alguma dificuldade nos procedimentos de agendamento?",
+              "Você já conhecia a Câmara Legislativa do Distrito Federal?",
+              "Você pretende dar continuidade à temática Cerrado e Cidadania com seus estudantes?",
+              "Os objetivos do Programa foram alcançados satisfatoriamente?",
+              "Você indicaria a participação neste projeto a outros professores?"
+            ],
+            "options": [
+              "Sim",
+              "Não"
+            ],
+            "rowIds": [
+              "booking",
+              "familiar",
+              "continue",
+              "goals",
+              "recommend"
+            ]
+          },
+          {
+            "id": "source",
+            "label": "Como você ficou sabendo do Projeto Infância Cidadã?",
+            "kind": "choice",
+            "options": [
+              "Circular",
+              "UNIEB",
+              "Outra Unidade Escolar",
+              "Outra"
+            ]
+          },
+          {
+            "id": "comment",
+            "label": "Caso queira, deixe algum comentário, crítica ou sugestão acerca da atividade",
+            "kind": "textarea"
+          }
+        ]
+      }
+    ]
+  },
+  "mostraPolis": {
+    "title": "Pólis — Mostra Educação Política na Prática",
+    "groups": [
+      {
+        "title": "Avaliação da atividade",
+        "options": [],
+        "fields": [
+          {
+            "id": "aspects",
+            "label": "Como você avalia os seguintes aspectos da Mostra Educação Política na Prática?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Organização Geral",
+              "Programação do evento",
+              "Relevância do tema proposto",
+              "Adequação do tempo",
+              "Equipamento e tecnologias",
+              "Atuação da equipe de apoio",
+              "Adequação e conforto dos ambientes",
+              "Material produzido (Caderno Educação Política na Prática)"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssimo"
+            ],
+            "rowIds": [
+              "organization",
+              "schedule",
+              "theme",
+              "time",
+              "equipment",
+              "support",
+              "environment",
+              "material"
+            ]
+          },
+          {
+            "id": "additional",
+            "label": "Gostaria de fazer alguma consideração adicional sobre os aspectos anteriores?",
+            "kind": "textarea",
+            "required": false
+          },
+          {
+            "id": "questions",
+            "label": "Responda com SIM ou NÃO",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Houve alguma dificuldade na comunicação com a equipe?",
+              "Você pretende dar continuidade à temática Educação Política com seus estudantes?",
+              "Você indicaria a participação nesta atividade para outros professores?"
+            ],
+            "options": [
+              "Sim",
+              "Não"
+            ],
+            "rowIds": [
+              "communication",
+              "continuity",
+              "recommend"
+            ]
+          },
+          {
+            "id": "comment",
+            "label": "Gostaria de deixar algum comentário final, sugestão ou elogio?",
+            "kind": "textarea",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "conhecendoParlamento": {
+    "title": "Conhecendo o Parlamento — Avaliação 2026",
+    "allowEmpty": true,
+    "groups": [
+      {
+        "title": "Dados da escola",
+        "options": [],
+        "fields": [
+          {
+            "id": "region",
+            "label": "CRE ou REGIÃO ADMINISTRATIVA",
+            "kind": "text"
+          },
+          {
+            "id": "school",
+            "label": "UNIDADE ESCOLAR OU INSTITUIÇÃO",
+            "kind": "text"
+          },
+          {
+            "id": "grade",
+            "label": "SÉRIE/ANO E ETAPA DOS ESTUDANTES E/OU CURSO",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      },
+      {
+        "title": "Avaliação da visita",
+        "options": [],
+        "fields": [
+          {
+            "id": "visit",
+            "label": "Para cada item, assinale a alternativa que melhor reflete sua opinião",
+            "kind": "matrix",
+            "required": false,
+            "rows": [
+              "Organização da Visita",
+              "Programação",
+              "Relevância dos temas abordados",
+              "Conhecimento do (a) palestrante em relação ao assunto",
+              "Relacionamento do (a) palestrante com o estudantes",
+              "Correlação do tema aos conteúdos escolares",
+              "Interesses dos estudantes",
+              "Adequação do transporte escolar",
+              "Adequação do lanche",
+              "Duração da visita"
+            ],
+            "options": [
+              "Não se aplica",
+              "Excelente",
+              "Bom"
+            ]
+          },
+          {
+            "id": "role",
+            "label": "FUNÇÃO DO RESPONSÁVEL PELA VISITA",
+            "kind": "text"
+          },
+          {
+            "id": "date",
+            "label": "DATA DA VISITA",
+            "kind": "date"
+          },
+          {
+            "id": "questions",
+            "label": "Responda com SIM ou NÃO",
+            "kind": "matrix",
+            "required": false,
+            "rows": [
+              "Houve alguma dificuldade nos procedimentos de agendamento?",
+              "Você já conhecia a Câmara Legislativa do Distrito Federal?",
+              "Você pretende dar continuidade à temática Educação para a Cidadania com seus estudantes?",
+              "Os objetivos do Programa foram alcançados satisfatoriamente?",
+              "Você indicaria a participação neste projeto a outros professores?"
+            ],
+            "options": [
+              "Sim",
+              "Não"
+            ]
+          },
+          {
+            "id": "source",
+            "label": "Como você ficou sabendo do Programa Conhecendo o Parlamento?",
+            "kind": "choice",
+            "options": [
+              "Circular",
+              "UNIEB",
+              "Outra Unidade Escolar",
+              "Outra"
+            ]
+          },
+          {
+            "id": "comment",
+            "label": "Caso queira, deixe algum comentário, crítica ou sugestão acerca da atividade",
+            "kind": "textarea"
+          }
+        ]
+      }
+    ]
+  },
+  "polisPrimeiraInfancia": {
+    "title": "Pólis — 4ª Semana Legislativa pela Primeira Infância (manhã)",
+    "groups": [
+      {
+        "title": "Avaliação da atividade",
+        "options": [],
+        "fields": [
+          {
+            "id": "aspects",
+            "label": "Como você avalia os seguintes aspectos da 4ª Semana Legislativa pela Primeira Infância?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Organização Geral",
+              "Adequação e conforto dos ambientes",
+              "Relevância do tema proposto",
+              "Adequação do tempo",
+              "Equipamento e tecnologias",
+              "Atuação da equipe de apoio"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssimo"
+            ]
+          },
+          {
+            "id": "additional",
+            "label": "Gostaria de fazer alguma consideração adicional sobre os aspectos anteriores?",
+            "kind": "textarea",
+            "required": false
+          },
+          {
+            "id": "speaker",
+            "label": "Como você avalia a atuação geral da palestrante da Conferência Magna?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Professora Zoia Prestes"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssimo"
+            ]
+          },
+          {
+            "id": "comment",
+            "label": "Gostaria de deixar algum comentário final, sugestão ou elogio?",
+            "kind": "textarea",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "polisMulher": {
+    "title": "Pólis — 7ª Semana Legislativa pela Mulher",
+    "groups": [
+      {
+        "title": "Avaliação da atividade",
+        "options": [],
+        "fields": [
+          {
+            "id": "satisfaction",
+            "label": "No geral, qual é o seu nível de satisfação com a 7ª Semana Legislativa pela Mulher?",
+            "kind": "stars",
+            "required": true,
+            "lowLabel": "Extremamente insatisfeito",
+            "highLabel": "Extremamente satisfeito"
+          },
+          {
+            "id": "aspects",
+            "label": "Como você avalia os seguintes aspectos do evento?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Organização Geral",
+              "Adequação e conforto dos ambientes",
+              "Relevância do temas propostos",
+              "Adequação do tempo",
+              "Equipamento e tecnologias",
+              "Atuação da equipe de apoio"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssimo"
+            ]
+          },
+          {
+            "id": "additional",
+            "label": "Gostaria de fazer alguma consideração adicional sobre os aspectos anteriores?",
+            "kind": "textarea",
+            "required": false
+          },
+          {
+            "id": "speakers",
+            "label": "Como você avalia a atuação geral dos palestrantes/facilitadores das atividades seguintes?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "AUDIÊNCIA PÚBLICA - \"Do silenciamento à participação: estratégias de enfrentamento à violência política de gênero no Distrito Federal\"",
+              "PALESTRA - \"Gênero, representação e poder: desafios e transformações\" (Stella Maria Vaz)",
+              "PALESTRA - \"Participação e protagonismo feminino: caminhos para equidade\" (Francine Moor)",
+              "MESA - \"Políticas e práticas para o Distrito Federal que queremos\" (Representantes de instituições do DF)"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssimo",
+              "Não participei desta atividade"
+            ]
+          },
+          {
+            "id": "stories",
+            "label": "Da mesma maneira, como você avalia a seleção das histórias da Roda de Conversa: Mulheres que Inspiram?",
+            "kind": "matrix",
+            "required": true,
+            "rows": [
+              "Instrução 1"
+            ],
+            "options": [
+              "Excelente",
+              "Boa",
+              "Regular",
+              "Ruim",
+              "Péssima",
+              "Não participei desta atividade"
+            ]
+          },
+          {
+            "id": "favorite",
+            "label": "Qual a atividade da 7ª Semana Legislativa pela Mulher mais gostou?",
+            "kind": "textarea",
+            "required": true
+          },
+          {
+            "id": "improvement",
+            "label": "Como podemos aprimorar as nossas ações dessa categoria?",
+            "kind": "textarea",
+            "required": true
+          }
+        ]
+      }
+    ]
+  }
+}

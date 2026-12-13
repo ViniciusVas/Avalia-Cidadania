@@ -1,4 +1,4 @@
-import { specificForms } from '../../data/specificForms';
+import { getSpecificForm } from '../../data/specificForms';
 import { useReport } from '../../data/api';
 import { useState } from 'react';
 import { Evaluation } from '../../data/model';
@@ -110,7 +110,7 @@ export function EvaluationsList({ onDetail }: { onDetail: (ev: Evaluation) => vo
                 <td className="px-4 py-3 text-[var(--muted-foreground)] whitespace-nowrap">
                   {new Date(ev.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </td>
-                {ev.formType !== 'traditional' ? <td colSpan={2} className="px-4 py-3">{specificForms[ev.formType].title}</td> : <>
+                {ev.formType !== 'traditional' ? <td colSpan={2} className="px-4 py-3">{getSpecificForm(ev)?.title}</td> : <>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1.5">
                     <StarRating value={Math.round(ev.satisfaction)} readonly size="sm" />
@@ -158,7 +158,7 @@ export function EvaluationsList({ onDetail }: { onDetail: (ev: Evaluation) => vo
             </div>
             <div className="flex gap-4 text-xs text-[var(--muted-foreground)]">
               <span>{new Date(ev.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
-              {ev.formType !== 'traditional' ? <span>{specificForms[ev.formType].title}</span> : <>
+              {ev.formType !== 'traditional' ? <span>{getSpecificForm(ev)?.title}</span> : <>
               <span className="flex items-center gap-1">😊 <StarRating value={Math.round(ev.satisfaction)} readonly size="sm" /></span>
               <span className="flex items-center gap-1">🎓 <StarRating value={Math.round(ev.learning)} readonly size="sm" /></span></>}
             </div>

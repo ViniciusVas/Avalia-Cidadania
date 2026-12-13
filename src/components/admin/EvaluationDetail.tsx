@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../data/api';
 import { Evaluation } from '../../data/model';
 import { Badge } from '../ui/Badge';
+import { EvaluationQrCode } from './EvaluationQrCode';
 import { StarRating } from '../ui/StarRating';
 
 const PROJECT_BADGE: Record<string, 'default' | 'accent' | 'blue' | 'yellow' | 'red'> = {
@@ -12,11 +13,13 @@ const PROJECT_BADGE: Record<string, 'default' | 'accent' | 'blue' | 'yellow' | '
   'Projeto Polis': 'red',
 };
 
-import { specificForms } from '../../data/specificForms';
+import { getSpecificForm, matrixRowId } from '../../data/specificForms';
 
 type ParticipantResponse = Pick<Evaluation, 'id' | 'satisfaction' | 'learning' | 'enjoyed' | 'improvement'> & { createdAt: string; answers?: Record<string,string> };
 
-function IndividualResponses({ code, formType }: { code: string; formType: Evaluation['formType'] }) {
+function IndividualResponses({ evaluation }: { evaluation: Evaluation }) {
+  const { code } = evaluation;
+  const definition = getSpecificForm(evaluation);
   const [rows, setRows] = useState<ParticipantResponse[]>();
   const [error, setError] = useState('');
   useEffect(() => {
@@ -36,10 +39,15 @@ function IndividualResponses({ code, formType }: { code: string; formType: Evalu
           <summary className="cursor-pointer font-semibold">
             Resposta {rows.length - index} · {new Date(row.createdAt).toLocaleString('pt-BR')}
           </summary>
-          {row.answers && formType !== 'traditional' ? <div className="mt-4 space-y-4">{specificForms[formType].groups.map(group => (
-            <section key={group.title}><h3 className="font-semibold">{group.title}</h3>
+          {row.answers && definition ? <div className="mt-4 space-y-4">{definition.groups.map(group => (
+            <section key={group.fields[0].id}><h3 className="font-semibold">{group.title}</h3>
               <dl>{group.fields.map(field => <div key={field.id} className="mt-2">
-                <dt>{field.label}</dt><dd className="whitespace-pre-wrap break-words text-[var(--primary)]">{row.answers?.[field.id] || 'Sem resposta'}</dd>
+                <dt>{field.label}</dt><dd className="whitespace-pre-wrap break-words text-[var(--primary)]">
+                  {field.kind === 'matrix' ? <dl className="ml-3">{field.rows?.map((item, index) => <div key={index} className="my-1">
+                    <dt className="font-medium">{item}</dt><dd>{row.answers?.[matrixRowId(field, index)] || 'Sem resposta'}</dd>
+                  </div>)}</dl> : field.kind === 'stars' && row.answers?.[field.id]
+                    ? row.answers[field.id] + ' de 5 estrelas' : row.answers?.[field.id] || 'Sem resposta'}
+                </dd>
               </div>)}</dl>
             </section>
           ))}</div> : <dl className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -93,7 +101,11 @@ export function EvaluationDetail({ evaluation, onBack }: { evaluation: Evaluatio
         </div>
       </div>
 
-      {evaluation.formType !== 'traditional' ? <p className="font-semibold">{specificForms[evaluation.formType].title}</p> : <>
+      <div className="bg-[var(--card)] rounded-2xl shadow-sm border border-[var(--border)] p-5">
+        <EvaluationQrCode code={evaluation.code} />
+      </div>
+
+      {evaluation.formType !== 'traditional' ? <p className="font-semibold">{getSpecificForm(evaluation)?.title}</p> : <>
       {/* Scores */}
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-[var(--card)] rounded-2xl shadow-sm border border-[var(--border)] p-5 text-center">
@@ -133,7 +145,7 @@ export function EvaluationDetail({ evaluation, onBack }: { evaluation: Evaluatio
       </div>
 
       </>}
-      <IndividualResponses formType={evaluation.formType} key={evaluation.code} code={evaluation.code} />
+      <IndividualResponses evaluation={evaluation} key={evaluation.code} />
     </div>
   );
 }

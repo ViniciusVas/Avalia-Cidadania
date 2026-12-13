@@ -1,9 +1,12 @@
 import { api } from '../../data/api';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createUuid } from '../../data/uuid';
+import { QrReader } from './QrReader';
 import { type Evaluation, ENJOYED_OPTIONS } from '../../data/model';
 import { StarRating } from '../ui/StarRating';
 
 import { SpecificForm } from './SpecificForm';
+import { getSpecificForm } from '../../data/specificForms';
 
 type Step = 'specific' | 'code' | 'activity' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
@@ -42,6 +45,8 @@ function Card({ children, className = '' }: CardProps) {
 export function ParticipantFlow({ onExit }: { onExit: () => void }) {
   const [step, setStep] = useState<Step>('code');
   const [code, setCode] = useState(new URLSearchParams(location.search).get('code') || '');
+  const [lookup, setLookup] = useState<string | null>(() => code.trim() || null);
+  const [readerOpen, setReaderOpen] = useState(false);
   const [codeError, setCodeError] = useState('');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [satisfaction, setSatisfaction] = useState(0);
@@ -49,18 +54,25 @@ export function ParticipantFlow({ onExit }: { onExit: () => void }) {
   const [enjoyed, setEnjoyed] = useState('');
   const [improvement, setImprovement] = useState('');
 
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(createUuid);
   const [busy, setBusy] = useState(false);
-  async function handleCodeSubmit() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      setEvaluation(await api<Evaluation>('editions/' + encodeURIComponent(code.trim())));
-      setCodeError('');
-      setStep('activity');
-    } catch (err) { setCodeError((err as Error).message); }
-    finally { setBusy(false); }
-  }
+  const enterCode = useCallback((value: string) => {
+    const normalized = value.trim().toUpperCase();
+    if (!normalized) { setCodeError('Informe o código da avaliação.'); return; }
+    setCode(normalized);
+    setReaderOpen(false);
+    setCodeError('');
+    setLookup(normalized);
+  }, []);
+  useEffect(() => {
+    if (!lookup) return;
+    let active = true;
+    api<Evaluation>('editions/' + encodeURIComponent(lookup)).then(found => {
+      if (active) { setEvaluation(found); setCodeError(''); setStep('activity'); }
+    }).catch(err => { if (active) setCodeError(err.message); })
+      .finally(() => { if (active) setLookup(null); });
+    return () => { active = false; };
+  }, [lookup]);
 
   async function next() {
     if (step === 'q4' && evaluation) {
@@ -85,6 +97,7 @@ export function ParticipantFlow({ onExit }: { onExit: () => void }) {
     'Projeto Polis': 'from-amber-600 to-orange-700',
   };
 
+  const definition = evaluation && getSpecificForm(evaluation);
   const gradClass = evaluation ? (projectColors[evaluation.project] ?? 'from-[var(--primary)] to-blue-900') : 'from-[var(--primary)] to-blue-900';
 
   return (
@@ -140,18 +153,20 @@ export function ParticipantFlow({ onExit }: { onExit: () => void }) {
                     type="text"
                     value={code}
                     onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(''); }}
-                    onKeyDown={e => e.key === 'Enter' && handleCodeSubmit()}
-                    placeholder="ex: CP-2024-01"
+                    disabled={!!lookup}
+                    onKeyDown={e => e.key === 'Enter' && enterCode(code)}
+                    placeholder="Ex.: K7M4PX"
                     className="w-full border-2 border-[var(--border)] rounded-xl px-4 py-3.5 text-lg font-mono font-bold text-center tracking-widest focus:outline-none focus:border-[var(--primary)] transition-colors bg-[var(--background)]"
                   />
                   {codeError && <p className="text-red-500 text-sm mt-2 text-center font-medium">{codeError}</p>}
                 </div>
 
                 <button
-                  onClick={handleCodeSubmit}
+                  disabled={!!lookup}
+                  onClick={() => enterCode(code)}
                   className="w-full bg-gradient-to-r from-[var(--primary)] to-blue-900 text-white font-bold font-[Outfit] text-lg py-4 rounded-2xl hover:opacity-90 active:scale-95 transition-all duration-150 shadow-md"
                 >
-                  Entrar →
+                  {lookup ? 'Consultando…' : 'Entrar →'}
                 </button>
 
                 <div className="flex items-center gap-3">
@@ -160,12 +175,13 @@ export function ParticipantFlow({ onExit }: { onExit: () => void }) {
                   <div className="flex-1 h-px bg-[var(--border)]" />
                 </div>
 
-                <button className="w-full border-2 border-[var(--border)] rounded-2xl py-3.5 flex items-center justify-center gap-2 font-semibold text-[var(--primary)] hover:bg-[var(--secondary)] transition-colors">
+                {readerOpen ? <QrReader onRead={enterCode} onClose={() => setReaderOpen(false)} /> :
+                <button type="button" disabled={!!lookup} onClick={() => { setCodeError(''); setReaderOpen(true); }} className="w-full border-2 border-[var(--border)] rounded-2xl py-3.5 flex items-center justify-center gap-2 font-semibold text-[var(--primary)] hover:bg-[var(--secondary)] transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                   </svg>
                   Ler QR Code
-                </button>
+                </button>}
               </div>
 
               <p className="text-xs text-[var(--muted-foreground)] text-center mt-5">
@@ -209,7 +225,7 @@ export function ParticipantFlow({ onExit }: { onExit: () => void }) {
           )}
 
           {/* STEP: Q1 - Satisfação */}
-          {step === 'specific' && evaluation && evaluation.formType !== 'traditional' && <SpecificForm formType={evaluation.formType} code={evaluation.code} id={id} onDone={() => setStep('done')} />}
+          {step === 'specific' && evaluation && definition && <SpecificForm definition={definition} code={evaluation.code} id={id} onDone={() => setStep('done')} />}
           {step === 'q1' && (
             <Card>
               <div className="text-center space-y-6">

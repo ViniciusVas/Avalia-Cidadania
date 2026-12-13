@@ -4,7 +4,8 @@ export type Project = string;
 export interface Evaluation {
   id: string;
   code: string;
-  formType: 'traditional' | import('./specificForms').SpecificType;
+  formType: 'traditional' | 'custom' | import('./specificForms').SpecificType;
+  formDefinition?: import('./specificForms').FormDefinition | null;
   program: string | null;
   project: Project;
   edition: string;

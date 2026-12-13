@@ -1,14 +1,30 @@
-import pic from './pic2026.json';
-import mostra from './mostraPolis.json';
+import institutionalForms from './institutionalForms.json';
 
-interface Group {
+export interface FormQuestion {
+  id: string;
+  label: string;
+  kind: string;
+  required?: boolean;
+  options?: string[];
+  rows?: string[];
+  rowIds?: string[];
+  lowLabel?: string;
+  highLabel?: string;
+}
+export function matrixRowId(question: FormQuestion, index: number) {
+  return question.rowIds?.[index] ?? question.id + '.' + index;
+}
+export interface Group {
   title: string;
   required?: boolean;
   options: string[];
-  fields: { id: string; label: string; kind: string }[];
+  fields: FormQuestion[];
 }
-export const specificForms = {
-  pic2026: { title: 'Avaliação PIC 2026', groups: pic as Group[] },
-  mostraPolis: { title: 'Mostra Educação Política na Prática', groups: mostra as Group[] },
-};
-export type SpecificType = keyof typeof specificForms;
+export type SpecificType = keyof typeof institutionalForms;
+export interface FormDefinition { title: string; description?: string; allowEmpty?: boolean; groups: Group[] }
+export const specificForms: Record<SpecificType, FormDefinition> = institutionalForms;
+export interface FormTemplate { id: string; version: number; definition: FormDefinition }
+export function getSpecificForm(edition: import('./model').Evaluation) {
+  if (edition.formType === 'traditional') return null;
+  return edition.formDefinition ?? (edition.formType === 'custom' ? null : specificForms[edition.formType]);
+}
